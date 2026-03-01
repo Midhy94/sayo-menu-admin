@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { FolderOpen, ListTree, UtensilsCrossed, Tags, ExternalLink } from 'lucide-react';
 import { fetchMainSections } from '../store/slices/mainSectionsSlice';
+import { UsageChart } from '../components/dashboard/UsageChart';
 import { fetchClassifications } from '../store/slices/classificationsSlice';
 import { fetchMenuItems } from '../store/slices/menuItemsSlice';
 import { fetchTags } from '../store/slices/tagsSlice';
@@ -82,6 +83,10 @@ export function Dashboard() {
             <p className="text-sm text-sayo-creamMuted">Open public menu</p>
           </div>
         </a>
+      </div>
+
+      <div className="mb-8">
+        <UsageChart />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">

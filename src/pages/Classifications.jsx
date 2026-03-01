@@ -128,7 +128,7 @@ export function Classifications() {
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
           </select>
-          <Button onClick={() => { setEditing(null); reset({ name: '', nameAr: '', mainSectionId: sectionFilter || '' }); setModalOpen(true); }}>
+          <Button onClick={() => { setEditing(null); reset({ name: '', nameAr: '', mainSectionId: sectionFilter || '' }); setModalOpen(true); }} className="whitespace-nowrap">
             <Plus className="w-5 h-5 mr-2 inline" />
             Add Classification
           </Button>
@@ -165,25 +165,27 @@ export function Classifications() {
       </div>
 
       <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); reset(); }} title={editing ? 'Edit Classification' : 'Add Classification'}>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <Select
-            label="Main Section"
-            error={errors.mainSectionId?.message}
-            options={mainSections.map((s) => ({ value: s.id, label: s.name }))}
-            {...register('mainSectionId')}
-          />
-          <BilingualInput
-            label="Classification Name"
-            nameEn="name"
-            nameAr="nameAr"
-            errorEn={errors.name?.message}
-            placeholderEn="e.g. Soups, Salads, Mains"
-            placeholderAr="e.g. الشوربات، السلطات"
-            register={register}
-          />
-          <div className="flex gap-3 justify-end pt-4">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <button type="submit" className="btn-primary">{editing ? 'Update' : 'Create'}</button>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0">
+          <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4">
+            <Select
+              label="Main Section"
+              error={errors.mainSectionId?.message}
+              options={mainSections.map((s) => ({ value: s.id, label: s.name }))}
+              {...register('mainSectionId')}
+            />
+            <BilingualInput
+              label="Classification Name"
+              nameEn="name"
+              nameAr="nameAr"
+              errorEn={errors.name?.message}
+              placeholderEn="e.g. Soups, Salads, Mains"
+              placeholderAr="e.g. الشوربات، السلطات"
+              register={register}
+            />
+          </div>
+          <div className="modal-footer-glass shrink-0 p-6 pt-4 border-t border-sayo-border flex gap-3 justify-end">
+            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="whitespace-nowrap">Cancel</Button>
+            <button type="submit" className="btn-primary whitespace-nowrap">{editing ? 'Update' : 'Create'}</button>
           </div>
         </form>
       </Modal>

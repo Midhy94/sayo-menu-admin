@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { TAG_ICON_OPTIONS, getTagIcon } from '../lib/tagIcons';
 import toast from 'react-hot-toast';
 import { fetchTags, createTag, updateTag, deleteTag } from '../store/slices/tagsSlice';
 import { Modal } from '../components/ui/Modal';
@@ -17,6 +18,7 @@ const schema = z.object({
   nameAr: z.string().optional(),
   slug: z.string().optional(),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Invalid hex color'),
+  icon: z.string().optional(),
 });
 
 const DEFAULT_COLORS = ['#4ade80', '#f87171', '#60a5fa', '#c9a227', '#a78bfa', '#f472b6'];
@@ -28,9 +30,9 @@ export function FiltersTags() {
   const [editing, setEditing] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm({
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', nameAr: '', slug: '', color: '#c9a227' },
+    defaultValues: { name: '', nameAr: '', slug: '', color: '#c9a227', icon: 'default' },
   });
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export function FiltersTags() {
 
   const openEdit = (tag) => {
     setEditing(tag);
-    reset({ name: tag.name, nameAr: tag.nameAr || '', slug: tag.slug || '', color: tag.color || '#c9a227' });
+    reset({ name: tag.name, nameAr: tag.nameAr || '', slug: tag.slug || '', color: tag.color || '#c9a227', icon: tag.icon || 'default' });
     setModalOpen(true);
   };
 
@@ -80,7 +82,7 @@ export function FiltersTags() {
           <h1 className="font-display text-3xl font-semibold text-sayo-accent">Filters & Tags</h1>
           <p className="text-sayo-creamMuted mt-1">Manage tags for filtering menu items</p>
         </div>
-        <Button onClick={() => { setEditing(null); reset({ name: '', slug: '', color: '#c9a227' }); setModalOpen(true); }}>
+        <Button onClick={() => { setEditing(null); reset({ name: '', nameAr: '', slug: '', color: '#c9a227', icon: 'default' }); setModalOpen(true); }}>
           <Plus className="w-5 h-5 mr-2 inline" />
           Add Tag
         </Button>
@@ -95,16 +97,20 @@ export function FiltersTags() {
           <>
             <p className="text-sm text-sayo-creamMuted mb-3">Showing {tags.length} tags</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {tags.map((tag) => (
+            {tags.map((tag) => {
+              const TagIcon = getTagIcon(tag);
+              return (
               <div
                 key={tag.id}
                 className="flex items-center gap-4 py-4 px-4 rounded-lg border border-sayo-borderSubtle hover:bg-sayo-surface/50 transition-colors group"
               >
                 <div
-                  className="w-10 h-10 rounded-lg shrink-0"
-                  style={{ backgroundColor: tag.color || '#c9a227' }}
-                  aria-hidden
-                />
+                  className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center"
+                  style={{ backgroundColor: `${tag.color || '#c9a227'}30` }}
+                  title={tag.name}
+                >
+                  <TagIcon className="w-5 h-5" style={{ color: tag.color || '#c9a227' }} aria-hidden />
+                </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sayo-cream">{tag.name}</p>
                   <p className="text-sm text-sayo-creamMuted">{tag.slug}</p>
@@ -118,7 +124,8 @@ export function FiltersTags() {
                   </button>
                 </div>
               </div>
-            ))}
+            );
+            })}
           </div>
           </>
         )}
@@ -129,7 +136,8 @@ export function FiltersTags() {
         onClose={() => { setModalOpen(false); setEditing(null); reset(); }}
         title={editing ? 'Edit Tag' : 'Add Tag'}
       >
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0">
+          <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4">
           <BilingualInput
             label="Name"
             nameEn="name"
@@ -140,6 +148,27 @@ export function FiltersTags() {
             register={register}
           />
           <Input label="Slug (optional)" placeholder="auto-generated from name" {...register('slug')} />
+          <div>
+            <label className="block text-sm font-medium text-sayo-creamMuted mb-2">Icon</label>
+            <div className="flex flex-wrap gap-2">
+              {TAG_ICON_OPTIONS.map(({ key, label, Icon }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setValue('icon', key)}
+                  className={`p-2.5 rounded-full border-2 transition-colors ${
+                    watch('icon') === key
+                      ? 'border-sayo-accent bg-sayo-accent/10 text-sayo-accent'
+                      : 'border-sayo-border hover:border-sayo-accent/50 text-sayo-creamMuted'
+                  }`}
+                  title={label}
+                  aria-label={label}
+                >
+                  <Icon className="w-5 h-5" />
+                </button>
+              ))}
+            </div>
+          </div>
           <div>
             <label className="block text-sm font-medium text-sayo-creamMuted mb-2">Color</label>
             <div className="flex gap-2 mb-2">
@@ -161,7 +190,8 @@ export function FiltersTags() {
             />
             {errors.color && <p className="mt-1 text-sm text-red-400">{errors.color.message}</p>}
           </div>
-          <div className="flex gap-3 justify-end pt-4">
+          </div>
+          <div className="modal-footer-glass shrink-0 p-6 pt-4 border-t border-sayo-border flex gap-3 justify-end">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
             <button type="submit" className="btn-primary">{editing ? 'Update' : 'Create'}</button>
           </div>

@@ -22,32 +22,32 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }) {
 
   if (!isOpen) return null;
 
-  const sizeClasses = {
-    sm: 'max-w-md',
-    md: 'max-w-lg',
-    lg: 'max-w-2xl',
-    xl: 'max-w-4xl',
+  const widthClasses = {
+    sm: 'w-full max-w-md',
+    md: 'w-full max-w-lg',
+    lg: 'w-full max-w-2xl',
+    xl: 'w-full max-w-4xl',
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex justify-end"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
     >
       <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
       <div
         ref={ref}
         tabIndex={-1}
-        className={`relative w-full ${sizeClasses[size]} bg-sayo-surface border border-sayo-border rounded-lg shadow-sayo`}
+        className={`relative h-full ${widthClasses[size]} bg-sayo-surface border-l border-sayo-border shadow-2xl flex flex-col animate-drawer-in overflow-y-auto`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between p-6 border-b border-sayo-border">
+        <div className="flex items-center justify-between p-6 border-b border-sayo-border shrink-0">
           <h2 id="modal-title" className="text-xl font-display font-semibold text-sayo-accent">
             {title}
           </h2>
@@ -55,12 +55,12 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }) {
             type="button"
             onClick={onClose}
             className="btn-ghost p-2 rounded-full"
-            aria-label="Close modal"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
-        <div className="p-6">{children}</div>
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">{children}</div>
       </div>
     </div>
   );

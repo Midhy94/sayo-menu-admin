@@ -8,21 +8,25 @@ export function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confi
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
-      <p className="text-sayo-creamMuted mb-6">{message}</p>
-      <div className="flex gap-3 justify-end">
-        <button type="button" onClick={onClose} className="btn-secondary">
-          Cancel
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            onConfirm?.();
-            onClose?.();
-          }}
-          className={`px-6 py-2.5 rounded-full font-medium ${variantClasses[variant]}`}
-        >
-          {confirmLabel}
-        </button>
+      <div className="flex flex-col flex-1 min-h-0">
+        <div className="flex-1 min-h-0 overflow-y-auto p-6">
+          <p className="text-sayo-creamMuted">{message}</p>
+        </div>
+        <div className="modal-footer-glass shrink-0 p-6 pt-4 border-t border-sayo-border flex gap-3 justify-end">
+          <button type="button" onClick={onClose} className="btn-secondary">
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onConfirm?.();
+              onClose?.();
+            }}
+            className={`px-6 py-2.5 rounded-full font-medium ${variantClasses[variant]}`}
+          >
+            {confirmLabel}
+          </button>
+        </div>
       </div>
     </Modal>
   );

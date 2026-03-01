@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, Pencil, Trash2, Search, Upload, X } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Upload, X, UtensilsCrossed } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   fetchMenuItems,
@@ -21,6 +21,7 @@ import { Input } from '../components/ui/Input';
 import { Textarea } from '../components/ui/Textarea';
 import { BilingualInput, BilingualTextarea } from '../components/ui/BilingualField';
 import { Toggle } from '../components/ui/Toggle';
+import { getTagIcon } from '../lib/tagIcons';
 
 const SPICE_LEVELS = [
   { value: 'mild', label: 'Mild' },
@@ -268,6 +269,7 @@ export function MenuItems() {
             <table className="w-full rounded-lg border border-sayo-borderSubtle overflow-hidden">
             <thead>
               <tr className="bg-sayo-surface border-b border-sayo-border text-left">
+                <th className="py-3 px-4 text-sayo-creamMuted font-medium w-16">Image</th>
                 <th className="py-3 px-4 text-sayo-creamMuted font-medium">Name</th>
                 <th className="py-3 px-4 text-sayo-creamMuted font-medium">Section</th>
                 <th className="py-3 px-4 text-sayo-creamMuted font-medium">Classification</th>
@@ -280,17 +282,23 @@ export function MenuItems() {
               {filtered.map((item) => (
                 <tr key={item.id} className={`border-b border-sayo-borderSubtle hover:bg-sayo-surfaceHover/50 last:border-b-0 ${item.isActive === false ? 'opacity-60' : ''}`}>
                   <td className="py-4 px-4">
+                    <div className="w-12 h-12 rounded-lg overflow-hidden bg-sayo-surface border border-sayo-borderSubtle shrink-0 flex items-center justify-center">
+                      {item.imageUrl ? (
+                        <img src={item.imageUrl} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        <UtensilsCrossed className="w-6 h-6 text-sayo-creamMuted/50" aria-hidden />
+                      )}
+                    </div>
+                  </td>
+                  <td className="py-4 px-4">
                     <p className="font-medium text-sayo-cream">{item.name}</p>
-                    {item.description && (
-                      <p className="text-sm text-sayo-creamMuted truncate max-w-xs">{item.description}</p>
-                    )}
                   </td>
                   <td className="py-4 px-4 text-sayo-creamMuted">{getMainSectionName(item.mainSectionId)}</td>
                   <td className="py-4 px-4 text-sayo-creamMuted">{getClassificationName(item.classificationId)}</td>
                   <td className="py-4 px-4 text-sayo-accent">{item.price} SAR</td>
                   <td className="py-4 px-4">
                     <span
-                      className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${
+                      className={`inline-block px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${
                         item.isActive !== false
                           ? 'bg-green-500/20 text-green-400'
                           : 'bg-red-500/20 text-red-400'
@@ -323,7 +331,8 @@ export function MenuItems() {
         title={editing ? 'Edit Menu Item' : 'Add Menu Item'}
         size="lg"
       >
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0">
+          <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4">
           <div className="rounded-lg border border-sayo-border p-4 bg-sayo-surface/50 space-y-4">
             <p className="text-sm font-medium text-sayo-cream">Where does this item go?</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -455,24 +464,36 @@ export function MenuItems() {
 
           <div>
             <label className="block text-sm font-medium text-sayo-creamMuted mb-2">Tags (Vegetarian, Spicy, etc.)</label>
-            <div className="flex flex-wrap gap-2">
-              {tags.map((tag) => (
-                <button
-                  key={tag.id}
-                  type="button"
-                  onClick={() => toggleTag(tag.slug || tag.id)}
-                  className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
-                    selectedTags.includes(tag.slug || tag.id)
-                      ? 'ring-2 ring-sayo-accent text-sayo-accent'
-                      : 'bg-sayo-surfaceHover text-sayo-creamMuted hover:text-sayo-cream'
-                  }`}
-                >
-                  {tag.name}
-                </button>
-              ))}
+            <div className="flex flex-wrap gap-3">
+              {tags.map((tag) => {
+                const TagIcon = getTagIcon(tag);
+                const isSelected = selectedTags.includes(tag.slug || tag.id);
+                return (
+                  <button
+                    key={tag.id}
+                    type="button"
+                    onClick={() => toggleTag(tag.slug || tag.id)}
+                    aria-label={`${tag.name}${isSelected ? ' (selected)' : ''}`}
+                    className={`flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 transition-colors min-w-[72px] ${
+                      isSelected
+                        ? 'border-sayo-accent bg-sayo-accent/10'
+                        : 'border-sayo-border hover:border-sayo-accent/50'
+                    }`}
+                  >
+                    <TagIcon
+                      className="w-6 h-6 shrink-0"
+                      style={{ color: tag.color || '#c9a227' }}
+                    />
+                    <span className="text-xs font-medium text-sayo-cream truncate w-full text-center">
+                      {tag.name}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-          <div className="flex gap-3 justify-end pt-4">
+          </div>
+          <div className="modal-footer-glass shrink-0 p-6 pt-4 border-t border-sayo-border flex gap-3 justify-end">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
             <button type="submit" className="btn-primary">{editing ? 'Update' : 'Create'}</button>
           </div>

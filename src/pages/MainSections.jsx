@@ -135,18 +135,20 @@ export function MainSections() {
       </div>
 
       <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); reset(); }} title={editing ? 'Edit Main Section' : 'Add Main Section'}>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <BilingualInput
-            label="Name"
-            nameEn="name"
-            nameAr="nameAr"
-            errorEn={errors.name?.message}
-            placeholderEn="e.g. Food menu"
-            placeholderAr="e.g. قائمة الطعام"
-            register={register}
-          />
-          <Input label="Slug (optional)" placeholder="auto-generated from name" {...register('slug')} />
-          <div className="flex gap-3 justify-end pt-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0">
+          <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4">
+            <BilingualInput
+              label="Name"
+              nameEn="name"
+              nameAr="nameAr"
+              errorEn={errors.name?.message}
+              placeholderEn="e.g. Food menu"
+              placeholderAr="e.g. قائمة الطعام"
+              register={register}
+            />
+            <Input label="Slug (optional)" placeholder="auto-generated from name" {...register('slug')} />
+          </div>
+          <div className="modal-footer-glass shrink-0 p-6 pt-4 border-t border-sayo-border flex gap-3 justify-end">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
             <button type="submit" className="btn-primary">{editing ? 'Update' : 'Create'}</button>
           </div>
